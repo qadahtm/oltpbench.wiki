@@ -1,5 +1,3 @@
-Welcome to the oltpbench wiki!
-
 [[File:Github-download.png|link=https://github.com/oltpbenchmark/oltpbench|right|Download OLTP-Bench from GitHub]]
 
 Benchmarking is an important, yet often overlooked, aspect of any database management system (DBMS) research and development effort. Despite several advancements over the last decades, the deployment of a comprehensive testing platform with a diverse set of data sets and workloads is still non-trivial. In many cases, researchers and developers are limited to a small number of workloads to evaluate the performance characteristics of their work. This is due to the lack of a universal benchmarking infrastructure, and because it is typically hard to gain access to real data and workloads due to privacy and security concerns. This results in many unnecessary engineering efforts, limits availability of reference workloads, and makes scientific results difficult to compare.
@@ -42,14 +40,14 @@ By design, we refrain from defining “competition rules” but focus on providi
 
 This framework is design to allow easy extension, we provide stub code that a contributor can use to include a new benchmark, leveraging all the system features (logging, controlled speed, controlled mixture, etc..). 
 
-#Distribution
+= Distribution =
 
 This project is open-source and the code is hosted [https://github.com/oltpbenchmark/oltpbench/ GitHub]. 
 
 If you decide to use it for your papers or for your work, please cite us, and let us know so we can add you to our [[Publications Using OLTPBenchmark]] page. 
 If you want to contribute by improving the framework or add your own workloads we are happy to help you help us... Please contact one of our main contributors (list below).
 
-#Contributors
+= Contributors =
 
 Main Contributors:
 * [http://carloc.curino.us  Carlo Curino] 
@@ -63,5 +61,5 @@ Early Contributor:
 * [http://yz.mit.edu Yang Zhang]
 * [http://db.csail.mit.edu/madden/ Sam Madden]
 
-#More than source code
+= More than source code =
 The goal of this website is not only to provide access to source code, examples of usage and many experimental results, but to provide a place where other can report their experiments (and have them automatically rendered... see: [[Experiments]]) and thus increase ease of comparison. To bootstrap this effort we report several hundreds of experiments including configuration parameters and results.
