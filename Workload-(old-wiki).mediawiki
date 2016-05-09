@@ -1,0 +1,381 @@
+== Introduction ==
+
+In order to provide an easy to use and immediately useful benchmark infrastructure we implemented 10 workloads. 
+Table 1 gives the application domain for each workload, along with a description of the type of operations performed in their transactions and with several profile statistics.
+
+{| class="wikitable" style="width: 80%; text-align: center;"
+! style="text-align: left;" | Workloads
+! Tables
+! Columns
+! PKeys
+! Indexes
+! FKyes
+! Trans.
+! #Joins
+! Application domain
+! Operations
+|- class="wikitable"
+| style="text-align: left;" | AuctionMark
+| 16
+| 125
+| 16
+| 14
+| 41
+| 10
+| 10
+| Online Auctions
+| Non-deterministic, heavy transactions
+|-
+| style="text-align: left;" | Epinions
+| 5
+| 21
+| 2
+| 10
+| 0
+| 9
+| 3
+| Social Networking
+| Joins over many-to-many relationships
+|-
+| style="text-align: left;" | JPAB
+| 7
+| 68
+| 6
+| 5
+| 3
+| 4
+| N/A
+| Object-Relational Mapping
+| Bursts of random reads, pointer chasing
+|-
+| style="text-align: left;" | ResourceStresser
+| 4
+| 23
+| 4
+| 0
+| 0
+| 6
+| 2
+| Isolated Resource Stresser
+| CPU-, disk-, lock-heavy transactions
+|-
+| style="text-align: left;" | SEATS
+| 10
+| 189
+| 9
+| 5
+| 12
+| 6
+| 6
+| On-line Airline Ticketing
+| Secondary indices queries, foreign-key joins
+|-
+| style="text-align: left;" | TATP
+| 4
+| 51
+| 4
+| 5
+| 3
+| 7
+| 1
+| Caller Location App
+| Short, read-mostly non-conflicting trans.
+|-
+| style="text-align: left;" | TPC-C
+| 9
+| 92
+| 8
+| 3
+| 24
+| 5
+| 2
+| Order Processing
+| Write-heavy concurrent transactions
+|-
+| style="text-align: left;" | Twitter
+| 5
+| 18
+| 5
+| 4
+| 0
+| 5
+| 0
+| Social Networking
+| Client-side joins on graph data
+|-
+| style="text-align: left;" | Wikipedia
+| 12
+| 122
+| 12
+| 40
+| 0
+| 5
+| 2
+| On-line Encyclopedia
+| Complex trans, large data, skew
+|-
+| style="text-align: left;" | YCSB
+| 1
+| 11
+| 1
+| 0
+| 0
+| 6
+| 0
+| Scalable NoSQL store
+| Key-value queries
+|}
+
+== AuctionMark ==
+AuctionMark is an OLTP benchmark that models the workload characteristics of an on-line auction
+site [5].
+It consists of 10 transactions, one of which is executed at a regular interval to
+process recently ended auctions. The database and workload properties are derived from information extracted from a
+well-known auction site, as well as from another benchmark [9]. The
+user-to-item ratio follows a Zipfian distribution, which means that there are a small number of users that are selling a
+large portion of the total items. A small number of items also receive the majority of the bids. The total number of
+transactions that target each item is also temporally skewed, as items receive more activity (i.e., bids) as the
+auction approaches its closing time.
+
+This benchmark is useful for measuring the performance of a DBMS for workloads with a large number of tables
+that cannot easily be denormalized and thus are joined together often in transactions. It is one of the more
+complex benchmarks supported in OLTP-Benchmark. Another notable feature of this benchmark is that the amount of work performed by each
+transaction is non-deterministic. For example, adding a new bid on an item may require updating multiple records
+depending on whether the new bid amount is greater than the current highest bid.
+
+== Epinions ==
+This benchmark is derived from the Epinions.com consumer review website. It uses data collected from a previous
+study [8] together with additional statistics extracted from the website. This workload is centered around
+users interacting with other users
+and writing reviews for
+various items in the database (e.g., products). It consists of nine different
+transactions, of which four interact only with user records, four interact only with item records, and one that
+interacts with all of the tables in the database. Users have both an n-to-n relationship with items
+(i.e., representing user reviews and ratings of items) and an n-to-n relationship with users (i.e., indicating a
+unidirectional ``trust''). 
+
+This workload emerged from one of the original ``social networking'' websites. It contains several many-to-many
+relationships and thus provides an interesting challenge for relational DBMSs. As such, it is similar to the
+Twitter benchmark, except that its many-to-many relationships are traversed using SQL joins (as opposed to
+application-side joins), and it has more complex interactions between its tables.
+
+
+== JPAB ==
+Since object-relational mapping tools are often used in DBMS-based applications, especially in enterprise settings,
+we ported the Java Persistence API Performance Benchmark (JPAB) to our framework [10]. This workload
+represents a large class of enterprise applications that have several properties that are unique to ORMs. For example,
+many ORM implementations generate unoptimized bursts of small reads in order to chase object pointers.
+As such, this workload can be used to test various improvements in both the application- and DBMS-level for this
+type of applications.
+
+More details on JPAB are available at [[http://www.jpab.org/Test\_Description.html]]
+
+== Resource Stresser ==
+In contrast to most of the other benchmarks in OLTP-Benchmark that emulate existing systems
+or common application patterns, we developed ResourceStresser as a purely synthetic benchmark that can impose
+isolated contention on system resources. Such a benchmark is useful for stress
+testing different aspects of a DBMS independently. 
+%in order to study the efficiency and effectiveness of the system. To this purpose,
+Each of the benchmark's transaction imposes some load on three specific resources: CPU, disk I/O, and locks. As an example,
+the CPU-intensive transactions repeatedly execute SQL
+encryption functions on small amounts of data. Using these transactions as building blocks, the administrator can
+control the workload mixture in the framework to simulate diverse kinds of applications and execution scenarios.
+
+This benchmark is ideal for fine-grained stress testing of individual system resources. It allows an administrator
+to investigate specific subsystems of a DBMS, while minimizing the influence of other resources.
+    
+== SEATS ==
+The SEATS benchmark models an airline ticketing system where customers search for flights and make online
+reservations [6]. It consists of eight tables and six transaction types. The benchmark is designed to emulate a
+back-end system that processes requests from multiple applications that each provides disparate inputs. Thus, many of its
+transactions must use secondary indexes or joins to find the primary key of a customer's reservation information. For
+example, customers may access the system using various credentials, including their frequent flyer number, their
+customer account number, or their login name.
+
+== TATP ==
+The TATP benchmark is an OLTP application that simulates a typical caller location system used by
+tele\-communication providers [2]. The benchmarks consists of four tables, three of which are foreign key
+descendants of the root '''SUBSCRIBER''' table. All seven of procedures in TATP reference tuples using either
+'''SUBSCRIBER'''s primary key or a separate unique identification string. The procedures that are only provided with
+the non-primary key identifier use a secondary index to find the '''SUBSCRIBER''' record that corresponds to
+this identifier.
+
+The transactions in this benchmark are more lightweight than the transactions in the other benchmarks supported in
+OLTP-Benchmark. All of
+TATP's transactions contain only 1-3 queries and 80% of them are read-only. TATP does include, however,
+a larger number of transactions that abort due to transaction control code. As such, this benchmark provides a   
+useful workload scenario for measuring a DBMS's ability to run non-conflicting transactions concurrently.
+
+== TPC-C ==
+The TPCC benchmark is the current industry standard for evaluating the performance of OLTP systems [2].
+It consists of nine tables and five procedures that simulate a warehouse-centric order processing application. All
+of the transactions in TPCC provide a warehouse id as an input parameter that is the ancestral foreign key
+for all but one of TPCC's tables.
+The number of '''New-Order''' transactions executed per second (for a fixed mixture dictated by the specification) is 
+often used as the canonical measurement for the throughput of a DBMS. TPCC's transactions are more complex and
+write-heavy than in other benchmarks (e.g., under the default settings, 96% of TPCC's transactions modify
+tables). One interesting aspect of TPCC us that if the number of warehouses in the database is
+sufficiently small, then the DBMS will likely become lock-bound.
+
+OLTP-Benchmark's version of TPCC is a ``good faith'' implementation, although we ignore the ``thinking
+time''
+requirement for the workers. This means that each worker issues transactions without pausing, and thus only
+a small number of parallel connections are needed to saturate the DBMS. This mitigates the need to
+increase the size of the database in order to increase the number of concurrent transactions (In the
+official version of TPCC, each worker acts on behalf of a single customer account, which is associated to a
+warehouse.).
+ 
+
+==Twitter ==
+The Twitter workload is inspired by the popular micro-blogging website. In order to provide a realistic benchmark,
+we obtained an anonymized snapshot of the Twitter social graph from August 2009 that contains 51 million
+users and almost 2 billion ``follows'' relationships [7]. We were unable to gain detailed information about
+Twitter's workload, so we created a synthetic workload
+generator that is based on an approximation of the queries/transactions needed to support the application
+functionalities as we observe them by using the Twitter system, along with information derived from a data set of
+200,000 tweets. Although we cannot claim that this workload is an accurate
+representation of Twitter's overall system, it still reflects some of its important characteristics, such as large
+and
+heavily skewed many-to-many relationships. Thus, this benchmark
+is still useful for testing the capacity of a system for similar scenarios. Moreover, while this paper is focused on the
+strongly consistent DBMSs, this workload is also an interesting test case for NoSQL DBMSs that abandon
+traditional consistency in exchange for greater scalability and availability.
+
+This benchmark is representative of a large class of popular applications (i.e., social networking websites). Such
+applications are characterized as containing simple operations that access a large and complex graph-based data set.
+OLTP-Benchmark's Twitter implementation emulates the actual system where the graph and the tweet data are
+managed separately (e.g., joins are performed entirely in the application code).
+
+== Wikipedia ==
+This workload is based on the popular online encyclopedia. Since the web site's underlying
+software, MediaWiki, is open-source, we are able to use the real schema, transactions, and
+queries as the live website. This benchmark's workload is derived from (1) data dumps, (2) statistical information
+on the read/write ratios, and (3) front-end access patterns [4] and several personal email
+communications with the Wikipedia administrators. Although the total size of the Wikipedia database exceeds 4TB, a
+significant portion of it is historical or archival data (e.g., every revision for all of the articles are stored in the
+database). Thus, the working set size at any time is much smaller.
+The distribution of article access is Zipfian-like.
+
+We extracted and modeled the most common operations in Wikipedia for article
+and ``watchlist'' management. These two operation categories account for over 99% of the actual workload executed on
+Wikipedia's underlying DBMS cluster.
+This benchmark is useful for stress-testing many ``corner cases'' of a system, such as large
+tuple sizes. Furthermore, the combination of a large database (including large secondary indexes), a
+complex schema, and the use of transactions makes this benchmark invaluable to test novel indexing, caching, and
+partitioning strategies.
+
+== YCSB ==
+The [https://github.com/brianfrankcooper/YCSB/wiki/ Yahoo! Cloud Serving Benchmark (YCSB)] is a collection of micro-benchmarks that represent data management
+applications whose workload is simple but requires high scalability [1]. Such applications are often
+large-scale services created by web-based companies. Although these services are often deployed using
+distributed key/value storage systems, this benchmark can also provide insight into the capabilities of traditional
+DBMSs.
+
+The YCSB workload contains various combinations of read/write operations and access distributions that match products inside Yahoo!.
+It is representative of very simple primary-key based key-value store applications. The benchmark has been
+leveraged in previous studies for exploiting the trade-offs between availability/consistency/partition resistance, and more generally
+to showcase storage engine and caching results (e.g., techniques that improve the throughput of random writes.)
+
+The original benchmark has been defined in [1], and there is an open-source version targetting Key-Value stores [https://github.com/brianfrankcooper/YCSB/wiki/ here]. 
+We borrowed and reimplemented part of it to make it available within our benchmarking infrastructure.
+
+== References ==
+[1] <bibtex>
+@inproceedings{cooper10,
+author = {Brian F. Cooper and Adam Silberstein and Erwin Tam and Raghu Ramakrishnan and Russell Sears},
+title = {Benchmarking cloud serving systems with YCSB},
+booktitle = {SoCC},
+year = {2010},
+isbn = {978-1-4503-0036-0},
+pages = {143--154},
+numpages = {12},
+}
+</bibtex>
+[2]<bibtex>
+@inproceedings{tatp,
+author = {Antoni Wolski},
+title = {TATP Benchmark Description (Version 1.0),
+month = {March},
+year = {2009},
+howpublished = {http://tatpbenchmark.sourceforge.net}
+}
+</bibtex>
+
+[3]<bibtex>
+@misc{tpc-c,
+author = {{The Transaction Processing Council}},
+title = {{TPC-C} {B}enchmark ({R}evision 5.9.0)},
+month = {June},
+year = {2007},
+howpublished = {\url{http://www.tpc.org/tpcc/spec/tpcc_current.pdf}}
+}
+</bibtex>
+
+[4]<bibtex>
+@article{wikipedia-data,
+author = {Urdaneta, Guido and Pierre, Guillaume and van Steen, Maarten},
+title = {Wikipedia workload analysis for decentralized hosting},
+journal = {Comput. Netw.},
+volume = {53},
+issue = {11},
+month = {July},
+year = {2009},
+issn = {1389-1286},
+pages = {1830--1845},
+numpages = {16}
+} 
+</bibtex>
+[5]<bibtex>
+@misc{auctionmark,
+author = {Visawee Angkanawaraphan and Andrew Pavlo},
+title = {{AuctionMark: A Benchmark for High-Performance OLTP Systems}},
+howpublished = {\url{http://hstore.cs.brown.edu/projects/auctionmark}}
+}
+
+</bibtex>
+[6]<bibtex>
+@misc{seats,
+author = {Michael Stonebraker and Andrew Pavlo},
+title = {{The SEATS Airline Ticketing Systems Benchmark}},
+howpublished = {\url{http://hstore.cs.brown.edu/projects/seats}},
+}
+</bibtex>
+[7]<bibtex>
+@inproceedings{twitter,
+author = {Meeyoung Cha and Hamed Haddadi and Fabricio Benevenuto and Krishna P. Gummadi},
+title = {Measuring User Influence in {Twitter}: The Million Follower Fallacy},
+booktitle = {ICWSM},
+month = {May},
+year = {2010},
+}
+</bibtex>
+[8]<bibtex>
+@inproceedings{massa05,
+author = {Massa, Paolo and Avesani, Paolo},
+title = {Controversial users demand local trust metrics: an experimental study on Epinions.com community},
+booktitle = {AAAI-05},
+year = {2005},
+isbn = {1-57735-236-x},
+pages = {121--126},
+numpages = {6},
+}
+</bibtex>
+[9]<bibtex>
+@inproceedings{sarhan08,
+author = {Sarhan, Ebada and Ghalwash, Atif and Khafagy, Mohamed},
+title = {Specification and implementation of dynamic web site benchmark in telecommunication area},
+booktitle = {WEAS},
+year = {2008},
+isbn = {978-960-6766-85-5},
+pages = {863--867},
+numpages = {5},
+}
+</bibtex>
+[10] <bibtex>
+@misc{jpab,
+title = {{JPA Performance Benchmark}},
+month = {Feb.},
+year = {2012},
+howpublished = {\url{http://www.jpab.org}}
+}
+</bibtex>
