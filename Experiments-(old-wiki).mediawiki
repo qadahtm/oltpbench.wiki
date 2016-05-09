@@ -1,0 +1,205 @@
+'''Disclaimer''': All that commercial DBMS names have been anonymized using DBMSX and DBMSY to respect the license agreements, that prevent us from sharing the name of the DBMS. Moreover note that the performance obtained can be due to tuning and configuration of the DBMS, and while we tried our best to properly tune each DBMS, we surely succeed on some better than others. Therefore we strongly invite everyone to run their own test leveraging our benchmarking suite, and not to rely on our results.
+
+In this page we list a series of specific experiment and a general browsing interface for the bulk of the experiments uploaded.
+
+== Individual DBMS testing == 
+
+In order to test the portability of OLTPBench we ran all the workloads available as of the version (r481) against four popular database management systems, we then report the obtained results in the following table. 
+
+''NOTE'': To obtain more details on each specific experiment browse our experiments collection data we have made available through an [[data | online rendering utility]], you can also download the respective experiments results files with their OLTPBench configuration used. 
+
+{| class="wikitable" style="width: 100%;"
+! scope="col" rowspan="2" style="text-align: center;"| Workload
+! scope="col" rowspan="2" style="text-align: center;" | Scale Factor
+! scope="col" colspan="4" style="text-align: center;" | Max Throughput (TPs)
+! scope="col" colspan="4" style="text-align: center;" | Latency at Max-Throughput (msec)
+! scope="col" colspan="4" style="text-align: center;" | Warmup Time (seconds) (Lower the better)
+|- class="wikitable" style="text-align: center; color: red;"
+| MySQL
+| DBMSX
+| DBMSY
+| Postgres
+| MySQL
+| DBMSX
+| DBMSY
+| Postgres
+| MySQL
+| DBMSX
+| DBMSY
+| Postgres
+|-
+| AuctionMark
+| 100k Users
+| align="right"|[[data|2378]]
+| align="right"|N/A
+| align="right"|N/A
+| align="right"|[[data| 2101]]
+| align="right"|[[data| 359]]
+| align="right"|N/A
+| align="right"|N/A
+| align="right"|[[data| 240]]
+| align="right"|[[data| 10]]
+| align="right"|N/A
+| align="right"|N/A
+| align="right"|[[data| 110]]
+|-
+| Epinions
+| 100k Items
+| align="right"|[[data| 8030]]
+| align="right"|[[data| 10941]]
+| align="right"|[[data| 8379]]
+| align="right"|[[data| 6683]]
+| align="right"|[[data| 91]]
+| align="right"|[[data| 13]]
+| align="right"|[[data| 39]]
+| align="right"|[[data| 99]]
+| align="right"|[[data| 48]]
+| align="right"|[[data| 24]]
+| align="right"|[[data| 52]]
+| align="right"|[[data| 562]]
+|-
+| JPAB
+| 1M Objects
+| align="right"|[[data| 3881]]
+| align="right"|[[data| 11361]]
+| align="right"|[[data| 13571]]
+| align="right"|N/A
+| align="right"|[[data| 185]]
+| align="right"|[[data| 47]]
+| align="right"|[[data| 40]]
+| align="right"|N/A
+| align="right"|[[data| 68]]
+| align="right"|[[data| 100]]
+| align="right"|[[data| 43]]
+| align="right"|N/A
+|-
+| Res. Stresser
+| 16M Rows
+| align="right"|[[data| 73]]
+| align="right"|[[data| 41]]
+| align="right"|[[data| 44]]
+| align="right"|[[data| 65]]
+| align="right"|[[data| 11712]]
+| align="right"|[[data| 23885]]
+| align="right"|[[data| 33894]]
+| align="right"|[[data| 11605]]
+| align="right"|[[data| 38]]
+| align="right"|[[data| 76]]
+| align="right"|[[data| 67]]
+| align="right"|[[data| 583]]
+|-
+| SEATS
+| 50K Flights
+| align="right"|[[data| 2799]]
+| align="right"|[[data| 2325]]
+| align="right"|[[data| 4029]]
+| align="right"|[[data| 512]]
+| align="right"|[[data| 217]]
+| align="right"|[[data| 276]]
+| align="right"|[[data| 152]]
+| align="right"|[[data| 211]]
+| align="right"|[[data| 853]]
+| align="right"|[[data| 82]]
+| align="right"|[[data| 676]]
+| align="right"|[[data| 243]]
+|-
+| TATP
+| 1M Subscribers
+| align="right"|[[data| 11521]]
+| align="right"|[[data| 13770]]
+| align="right"|[[data| 11795]]
+| align="right"|[[data| 6658]]
+| align="right"|[[data| 73]]
+| align="right"|[[data| 47]]
+| align="right"|[[data| 51]]
+| align="right"|[[data| 101]]
+| align="right"|[[data| 133]]
+| align="right"|[[data| 60]]
+| align="right"|[[data| 23]]
+| align="right"|[[data| 148]]
+|-
+| TPC-C
+| 32 Warehouses
+| align="right"|[[data| 636]]
+| align="right"|[[data| 379]]
+| align="right"|[[data| 671]]
+| align="right"|[[data| 574]]
+| align="right"|[[data| 733]]
+| align="right"|[[data| 1742]]
+| align="right"|[[data| 716]]
+| align="right"|[[data| 963]]
+| align="right"|[[data| 796]]
+| align="right"|[[data| 50]]
+| align="right"|[[data| 667]]
+| align="right"|[[data| 604]]
+|-
+| Twitter
+| 500K Users
+| align="right"|[[data| 9788]]
+| align="right"|[[data| 21202]]
+| align="right"|[[data| 10187]]
+| align="right"|[[data| 5111]]
+| align="right"|[[data| 75]]
+| align="right"|[[data| 21]]
+| align="right"|[[data| 31]]
+| align="right"|[[data| 106]]
+| align="right"|[[data| 587]]
+| align="right"|N/A
+| align="right"|[[data| 362]]
+| align="right"|[[data| 698]]
+|-
+| Wikipedia
+| 100K Pages
+| align="right"|[[data| 1538]]
+| align="right"|[[data| 1504]]
+| align="right"|[[data| 1472]]
+| align="right"|N/A
+| align="right"|[[data| 1202]]
+| align="right"|[[data| 272]]
+| align="right"|[[data| 1287]]
+| align="right"|N/A
+| align="right"|[[data| 541]]
+| align="right"|[[data| 356]]
+| align="right"|[[data| 282]]
+| align="right"|N/A
+|-
+| YCSB
+| 1.2M Tuples
+| align="right"|[[data| 4290]]
+| align="right"|[[data| 3890]]
+| align="right"|[[data| 2349]]
+| align="right"|[[data| 6040]]
+| align="right"|[[data| 147]]
+| align="right"|[[data| 57]]
+| align="right"|[[data| 365]]
+| align="right"|[[data| 199]]
+| align="right"|[[data| 916]]
+| align="right"|[[data| 322]]
+| align="right"|[[data| 584]]
+| align="right"|[[data| 237]]
+|}
+
+* The metrics:
+** Max-Throughput: Average throughput achieved for a sustained period of time.
+** Latency at Max-Throughput: Latency in microseconds while running at max-throughput.
+** Warmup Time: Corresponds to the elapsed time going from a cold state (restarted dbms and cleaned os cache) to maximum sustained throughput.
+** N/A: numbers are not available for this experiment at this moment.
+
+* DBMS tuning: All the DBMS were using the same configuration file (tuning) for all workloads. While this has a direct effect on the performances of the DBMS, we leave the exercise of tuning to the users of OLTPBench. We will be happy to collect and publish their results on this community website.
+**[http://oltpbenchmark.com/experiments/dbms_config/mysql_start.sh MYSQL startup file with configuration options]
+**[http://oltpbenchmark.com/experiments/dbms_config/postgresql.conf Postgresql configuration file]
+
+* Platform: We used amazon EC2 Large Instances: 7.5 GB memory, 4 EC2 Compute Units (2 virtual cores with 2 EC2 Compute Units each), 850 GB instance storage, 64-bit platform, I/O Performance: High,API.
+
+== Comparisons ==
+
+* [[Parallel requests|Parallel requests]]
+* [[Hardware utilization|Hardware utilization]]
+* [[MultiTenancy|MultiTenancy]]
+
+== Data Base as a Service Experiments ==
+
+We thought that it would interesting to test some DBaaSs since they are provided as a “managed” solution. OLTPBench can help you understand the quality of service you are getting from these platforms.
+
+* [[QoS|QoS]]
+* [[Performance vs Cost]]
